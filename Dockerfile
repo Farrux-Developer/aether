@@ -1,14 +1,13 @@
-# Dockerfile — for Railway, Fly.io, or any container host. Single persistent Node process
-# (required: Aether holds live SSE connections + in-memory state — see render.yaml note).
+# Build Aether for a Node host with external PostgreSQL.
 
-FROM node:20-slim AS build
+FROM node:24-slim AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM node:20-slim AS run
+FROM node:24-slim AS run
 WORKDIR /app
 ENV NODE_ENV=production
 # Copy the built app and production deps.

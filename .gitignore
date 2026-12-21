@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.aether-local/
+.aether-test-*/
+!.env.example
+*.dump
+SHA256SUMS

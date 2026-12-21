@@ -5,3 +5,8 @@ node_modules
 npm-debug.log
 *.log
 .env*
+
+.aether-local
+.aether-test-*
+*.dump
+SHA256SUMS

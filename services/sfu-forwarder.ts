@@ -62,7 +62,8 @@ class Subscriber {
     this.bwe.update(lossFraction);
   }
 
-  private sendPLI(_ssrc: number): void {
+  private sendPLI(ssrc: number): void {
+    void ssrc;
     // Build + send an RTCP PLI (PT=206, FMT=1) toward the publisher. Elided.
   }
 }

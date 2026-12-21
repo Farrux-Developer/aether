@@ -1,0 +1,18 @@
+name: Aether availability
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions: {}
+jobs:
+  check:
+    if: vars.AETHER_ORIGIN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check production readiness
+        env:
+          ORIGIN: ${{ vars.AETHER_ORIGIN }}
+        run: |
+          set -o pipefail
+          curl --proto '=https' --fail --silent --show-error --max-time 15 --retry 2 --retry-all-errors "${ORIGIN%/}/api/health" | jq -e '.ok == true'

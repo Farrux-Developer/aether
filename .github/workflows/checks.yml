@@ -1,0 +1,42 @@
+name: Aether checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - name: Test desktop and mobile design
+        run: CHROMIUM_PATH="$(command -v google-chrome)" npm run test:design
+      - name: Test registration and chat in Firefox
+        run: |
+          node_modules/.bin/playwright-core install --with-deps firefox
+          BROWSER=firefox npm run test:design
+      - name: Test recovery and concurrent requests
+        run: |
+          echo "/usr/lib/postgresql/$(ls /usr/lib/postgresql | sort -V | tail -1)/bin" >> "$GITHUB_PATH"
+      - run: npm run test:release
+      - name: Test offline mode
+        run: CHROMIUM_PATH="$(command -v google-chrome)" npm run test:offline
+      - name: Test Web Push with a simulated provider
+        run: CHROMIUM_PATH="$(command -v google-chrome)" npm run test:push
+      - name: Test encrypted voice messages in Chromium
+        run: CHROMIUM_PATH="$(command -v google-chrome)" npm run test:voice
+      - name: Set up coturn on the test runner
+        run: |
+          sudo apt-get update
+          sudo systemctl mask coturn.service
+          sudo apt-get install -y coturn
+      - name: Test calls through an isolated TCP relay
+        run: COTURN_PATH="$(command -v turnserver)" CHROMIUM_PATH="$(command -v google-chrome)" npm run test:calls

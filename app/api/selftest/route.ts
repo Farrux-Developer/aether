@@ -205,6 +205,7 @@ async function signalingCheck(): Promise<Check[]> {
 }
 
 export async function GET(): Promise<Response> {
+  if (process.env.NODE_ENV === "production") return new Response(null,{status:404});
   const t0 = performance.now();
   const checks: Check[] = [
     ...(await srpCheck()),

@@ -1,27 +1,25 @@
-// app/api/rtc/turn/route.ts
-//
-// Issues short-lived, HMAC-signed TURN credentials bound to the authenticated user
-// (lib/signaling/turn.ts). The client appends these to its ICE server list.
-//
-// Only active when TURN_HOST is configured (i.e. you actually run coturn from
-// services/coturn.conf with a matching static-auth-secret == TURN_SECRET). Otherwise it
-// reports { enabled: false } and the client falls back to the public OpenRelay TURN baked
-// into lib/rtc/call.ts — so calls still work without any TURN deployment.
-
-import { NextResponse } from "next/server";
-import { authFromCookie } from "@/lib/auth/verify-cookie";
+import { protectedRoute, limit, Failure } from "@/lib/chat/server";
 import { turnCredential } from "@/lib/signaling/turn";
 
-export const runtime = "nodejs";
-
-export async function GET(): Promise<Response> {
-  const sub = await authFromCookie();
-  if (!sub) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
-
-  const host = process.env.TURN_HOST; // e.g. "turn.yourdomain.com:3478"
-  if (!host) return NextResponse.json({ enabled: false });
-
-  const secret = process.env.TURN_SECRET ?? "dev-turn-secret";
-  const cred = await turnCredential(sub, secret, { host, ttlSeconds: 600 });
-  return NextResponse.json({ enabled: true, ...cred });
-}
+export const GET = protectedRoute(async (_, user) => {
+  await limit("turn:" + user.id, 30);
+  const host = process.env.TURN_HOST,
+    secret = process.env.TURN_SECRET;
+  const tls = process.env.TURN_TLS_HOST;
+  const relayOnly = process.env.TURN_ONLY === "1";
+  if (!host && !secret && !relayOnly && !tls)
+    return Response.json({ enabled: false });
+  const valid = (host: string) => /^[a-zA-Z0-9.-]+:[0-9]{1,5}$/.test(host);
+  if (!host || !valid(host) || !secret || (tls && !valid(tls)))
+    throw new Failure(503, "Проверьте настройки TURN");
+  const creds = await turnCredential(crypto.randomUUID(), secret, {
+    host,
+    ttlSeconds: 600,
+  });
+  const urls =
+    process.env.TURN_TRANSPORT === "tcp"
+      ? creds.urls.filter((u) => u.endsWith("tcp"))
+      : creds.urls;
+  if (tls) urls.push("turns:" + tls + "?transport=tcp");
+  return Response.json({ enabled: true, ...creds, urls, relayOnly });
+});
