@@ -1,0 +1,354 @@
+:root {
+  --dim: #b7bfd9;
+  --line: #ffffff20;
+  --accent: #c1b4ff;
+  --edge: inset 0 1px #ffffff24, 0 5px 14px #04031b42;
+}
+body {
+  background:
+    radial-gradient(ellipse at 20% 0%, #242052, transparent 65%),
+    radial-gradient(ellipse at 95% 100%, #11263e, transparent 62%), #080a17;
+}
+.entry {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sign-in {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  width: min(960px, 100%);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 30px;
+  background: linear-gradient(130deg, #21243e, #111425 78%);
+  box-shadow:
+    inset 0 1px #ffffff19,
+    0 32px 100px #04031399;
+}
+.credentials {
+  padding: 52px clamp(25px, 4vw, 58px);
+}
+.credentials h1 {
+  margin: 0 0 28px;
+  font-size: 30px;
+}
+.sky {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 30% 80%, #5951dd66, transparent 60%),
+    linear-gradient(150deg, #111531, #292558 65%, #453891);
+}
+.sky:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.7;
+  background:
+    radial-gradient(1px 1px at 10px 45px, white, transparent) 0 0/71px 83px,
+    radial-gradient(1.6px 1.6px at 73px 29px, #b6deff, transparent) 0 0/139px
+      103px,
+    radial-gradient(1px 1px at 23px 54px, #fff, transparent) 0 0/37px 59px;
+  transform: rotate(14deg) scale(1.3);
+}
+.sky .brand {
+  position: absolute;
+  top: 34px;
+  left: 36px;
+  font-size: 27px;
+}
+.brand svg {
+  filter: drop-shadow(0 0 8px #9974ff99);
+}
+.planet {
+  position: relative;
+  width: 94%;
+  aspect-ratio: 1;
+  transform: rotate(-22deg);
+  pointer-events: none;
+}
+.planet > * {
+  position: absolute;
+  border-radius: 50%;
+}
+.sphere {
+  inset: 23%;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 40% 13%,
+    #e1faff,
+    #91beff 16%,
+    #7952f6 42%,
+    #271563 69%,
+    #120c37
+  );
+  box-shadow:
+    0 0 70px #7953ff88,
+    0 -4px 18px #95c8ff88,
+    inset 0 0 9px #efdfff;
+}
+.sphere canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.orbit-line {
+  inset: 6%;
+  border: 1px solid #c9cfff26;
+  box-shadow:
+    0 0 0 38px #c9cfff09,
+    0 0 0 39px #c9cfff14;
+}
+.rings {
+  inset: 38% 1%;
+  background: radial-gradient(
+    ellipse closest-side,
+    transparent 64%,
+    #aab6ff88 65%,
+    transparent 67%,
+    #9780fc88 68%,
+    #efe8ff 77%,
+    #acbaff 79%,
+    #7665e4 83%,
+    transparent 84% 86%,
+    #d4c4ffcc 87%,
+    transparent 89% 94%,
+    #babaff99 95%,
+    transparent 97%
+  );
+  filter: drop-shadow(0 3px 6px #7859e5);
+}
+.rings.front {
+  clip-path: inset(50% 0 0);
+}
+.planet i {
+  width: 8%;
+  aspect-ratio: 1;
+  left: 22%;
+  top: 9%;
+  background: radial-gradient(
+    circle at 35% 18%,
+    #fff,
+    #a699ff 30%,
+    #453192 66%,
+    #231854
+  );
+  box-shadow: 0 0 20px #c3bbff80;
+}
+.planet i:last-child {
+  width: 4%;
+  left: 78%;
+  top: 80%;
+  background: radial-gradient(
+    circle at 38% 24%,
+    white,
+    #7ce5ff 26%,
+    #4846bc 72%
+  );
+}
+input {
+  border-color: #444961;
+  box-shadow: inset 0 3px 7px #05061866;
+}
+input::placeholder {
+  color: #a4adc6;
+}
+.primary {
+  background: linear-gradient(#d0c5ff, #a694ff);
+  box-shadow:
+    inset 0 2px #ffffff55,
+    0 3px #735dbf,
+    0 8px 20px #7050ea38;
+  color: #16132a;
+}
+.credentials .link {
+  margin-top: 17px;
+}
+.workspace {
+  background: linear-gradient(165deg, #181a31, #0c1020 60%);
+  box-shadow: 0 18px 60px #03031488;
+}
+aside,
+.conversation > header {
+  background: linear-gradient(140deg, #21233d, #151728);
+  box-shadow: var(--edge);
+}
+aside {
+  min-width: 0;
+}
+.row {
+  margin: 3px 0;
+  border: 1px solid transparent;
+}
+.row.selected {
+  border-color: #9783ff55;
+  background: linear-gradient(115deg, #54468c, #302b58);
+  box-shadow: var(--edge);
+}
+.avatar {
+  width: 38px;
+  height: 38px;
+  font-weight: 650;
+  color: white;
+  background: radial-gradient(
+    circle at 34% 0%,
+    hsl(var(--tone) 88% 76%),
+    hsl(var(--tone) 55% 42%) 48%,
+    hsl(var(--tone) 62% 19%)
+  );
+  box-shadow:
+    inset 0 1px 2px #ffffff88,
+    inset 0 -3px 4px #17113766,
+    0 3px 6px #05061655;
+  text-shadow: 0 1px 3px #181128;
+}
+footer {
+  background: transparent;
+  gap: 2px;
+}
+.profile-button {
+  min-width: 0;
+  padding: 6px;
+  margin-right: auto;
+}
+.profile {
+  margin: auto;
+  text-align: center;
+  color: white;
+  background: radial-gradient(ellipse at top, #403979, #171a30 76%);
+}
+.profile::backdrop {
+  background: #040514bb;
+}
+.profile form {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+}
+.profile .avatar {
+  margin: 10px auto 18px;
+  width: 84px;
+  height: 84px;
+  font-size: 34px;
+  outline: 1px solid #ffffff47;
+  outline-offset: 6px;
+}
+.profile h2 {
+  margin: 0 auto 6px;
+  font-size: 21px;
+}
+.messages {
+  background: radial-gradient(ellipse at 70% 40%, #42317938, transparent 68%);
+}
+.empty .planet {
+  width: min(174px, 35vw, 25dvh);
+  margin: 0 auto 15px;
+}
+.empty h2 {
+  font-size: 21px;
+  margin-bottom: 5px;
+}
+article,
+.calls,
+.call-actions button,
+.calls video,
+.search button {
+  box-shadow: var(--edge);
+}
+article.own {
+  background: linear-gradient(115deg, #59489b, #483b83);
+}
+article.own small {
+  color: #efeaff;
+}
+.calls {
+  background: radial-gradient(ellipse at top, #474282, #201e40 72%);
+  border-bottom: 1px solid #817acc66;
+}
+.calls strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.calls .call-actions button {
+  border-radius: 50%;
+}
+.call-state small {
+  color: #e4e3ff;
+}
+.conversation > header button:not(.mobile) {
+  background: #ffffff09;
+  box-shadow: var(--edge);
+}
+.conversation > header button:hover:enabled {
+  background: #ffffff1c;
+}
+:focus-visible {
+  outline: 2px solid #bdefff;
+  outline-offset: 2px;
+}
+nav {
+  padding: 4px;
+}
+@media (min-width: 1000px) and (min-height: 650px) {
+  .workspace {
+    width: calc(100% - 40px);
+    height: calc(100dvh - 40px);
+    margin: 20px auto;
+    border: 1px solid #ffffff21;
+    border-radius: 24px;
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+}
+@media (max-width: 840px) {
+  .sign-in {
+    max-width: 440px;
+    grid-template-columns: 100%;
+  }
+  .sky {
+    height: 116px;
+    justify-items: end;
+  }
+  .sky .brand {
+    left: 24px;
+    top: 38px;
+  }
+  .sky .planet {
+    width: min(44vw, 185px);
+    margin: -34px 0;
+  }
+  .credentials {
+    padding: 24px;
+  }
+  .credentials h1 {
+    font-size: 25px;
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 740px) {
+  .conversation > header .avatar {
+    display: none;
+  }
+  .conversation > header button {
+    padding: 9px;
+  }
+  .conversation > header {
+    padding: 10px 6px;
+  }
+  .call-state {
+    gap: 7px;
+  }
+  .calls {
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

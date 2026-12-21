@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    ".aether-local/**",
+    ".aether-test-*/**",
     "build/**",
     "next-env.d.ts",
   ]),

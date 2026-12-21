@@ -1,62 +1,95 @@
-// app/api/rtc/stream/route.ts
-//
-// SSE downstream channel. The browser opens ONE EventSource here after login; the server
-// pushes presence updates, incoming WebRTC signaling, and chat over it. Authenticated by
-// the session cookie (no query-string identity to spoof). Upstream (sending) is POST
-// /api/rtc/send. This SSE+POST pair is the whole signaling transport — no extra process,
-// no WebSocket dependency, runs under plain `next dev`.
+import { Client } from "pg";
+import { protectedRoute, limit } from "@/lib/chat/server";
+import { GLOBAL } from "@/lib/chat/types";
 
-import { authFromCookie } from "@/lib/auth/verify-cookie";
-import { hub, type HubClient } from "@/lib/rtc/signal-hub";
+// Notifications contain hints only. Each sync independently checks the session
+// and room membership, including after a missed NOTIFY or instance restart.
+type Subscriber = { user: string; send: () => void; close: () => void };
+const subscribers = new Set<Subscriber>();
+let listening: Promise<Client> | undefined;
+function listen(connectionString: string) {
+  if (!listening) {
+    const client = new Client({
+      connectionString,
+      connectionTimeoutMillis: 5000,
+    });
+    const disconnect = () => {
+      if (listening !== current) return;
+      listening = undefined;
+      for (const sub of subscribers) sub.close();
+      void client.end().catch(() => {});
+    };
+    client.on("notification", ({ payload }) => {
+      if (!payload) return;
+      let ids: unknown;
+      try {
+        ids = JSON.parse(payload);
+      } catch {
+        return;
+      }
+      if (!Array.isArray(ids)) return;
+      for (const sub of subscribers)
+        if (ids.includes(GLOBAL) || ids.includes(sub.user)) sub.send();
+    });
+    client.on("error", disconnect);
+    client.on("end", disconnect);
+    const current = client
+      .connect()
+      .then(() => client.query("LISTEN aether_changes"))
+      .then(() => client)
+      .catch((e) => {
+        disconnect();
+        throw e;
+      });
+    listening = current;
+  }
+  return listening;
+}
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic"; // never cache/prerender a live stream
-
-const enc = new TextEncoder();
-
-export async function GET(req: Request): Promise<Response> {
-  const userId = await authFromCookie();
-  if (!userId) return new Response("unauthenticated", { status: 401 });
-
-  let client: HubClient;
-  let heartbeat: ReturnType<typeof setInterval>;
-
-  const stream = new ReadableStream<Uint8Array>({
+export const maxDuration = 60;
+export const GET = protectedRoute(async (req, user) => {
+  if (!process.env.LISTEN_DATABASE_URL)
+    return new Response(null, { status: 204 });
+  await limit("subscribe:" + user.id, 30);
+  await listen(process.env.LISTEN_DATABASE_URL);
+  const enc = new TextEncoder();
+  let cleanup: () => void;
+  const stream = new ReadableStream({
     start(controller) {
-      client = hub.add(userId, controller);
-      // Comment-line heartbeat every 15s keeps intermediaries from idling the connection
-      // out and lets us notice a dead socket (enqueue throws → cleaned up on abort).
-      heartbeat = setInterval(() => {
-        try {
-          controller.enqueue(enc.encode(": ping\n\n"));
-        } catch {
-          /* closed */
-        }
-      }, 15000);
-
-      // Client navigated away / closed tab → abort fires → tear down.
-      req.signal.addEventListener("abort", () => {
+      let closed = false;
+      const send = (data: string) => {
+        if (!closed) controller.enqueue(enc.encode(data));
+      };
+      const heartbeat = setInterval(() => send(": heartbeat\n\n"), 15000);
+      const timeout = setTimeout(() => cleanup(), 48000);
+      const sub = {
+        user: user.id,
+        send: () => send("data: sync\n\n"),
+        close: () => cleanup(),
+      };
+      cleanup = () => {
+        if (closed) return;
+        closed = true;
+        subscribers.delete(sub);
         clearInterval(heartbeat);
-        hub.remove(client);
+        clearTimeout(timeout);
+        req.signal.removeEventListener("abort", cleanup);
         try {
           controller.close();
         } catch {
-          /* already closed */
+          /* Already cancelled */
         }
-      });
+      };
+      if (req.signal.aborted) return cleanup();
+      subscribers.add(sub);
+      req.signal.addEventListener("abort", cleanup);
+      sub.send();
     },
     cancel() {
-      clearInterval(heartbeat);
-      if (client) hub.remove(client);
+      cleanup();
     },
   });
-
   return new Response(stream, {
-    headers: {
-      "content-type": "text/event-stream; charset=utf-8",
-      "cache-control": "no-cache, no-transform",
-      connection: "keep-alive",
-      "x-accel-buffering": "no", // disable proxy buffering so events flush immediately
-    },
+    headers: { "Content-Type": "text/event-stream", "X-Accel-Buffering": "no" },
   });
-}
+});
